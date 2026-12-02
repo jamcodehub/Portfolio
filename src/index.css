@@ -416,36 +416,24 @@ a.contact-button { display: inline-block; text-decoration: none; }
 }
 
 /* ── d20 scroll hero ── */
-.d20-track { position: relative; height: 600vh; }
+.d20-track { position: relative; height: 450vh; }
 .d20-overlay {
   position: fixed; inset: 0; z-index: 50; pointer-events: none;
   background: linear-gradient(to bottom, #fafafa 0%, #ffffff 50%, #fafafa 100%);
 }
 .d20-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.d20-chapter {
-  position: absolute; top: 50%; left: 8vw; width: min(560px, 42vw);
-  transform: translateY(-50%);
+.d20-title {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 0 16px;
 }
-.d20-chapter.side-right { left: auto; right: 8vw; }
-.d20-chapter:not([data-ch="0"]) { opacity: 0; }
-
-.d20-chapter h1 { font-size: clamp(56px, 8vw, 120px); font-weight: 700; color: var(--black); line-height: 1; margin-bottom: 16px; }
-.d20-chapter p { font-size: clamp(18px, 1.8vw, 24px); color: var(--gray); }
-.d20-chapter h2 {
-  font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px;
-  font-size: clamp(36px, 4.6vw, 68px); line-height: 1.05; color: var(--purple); margin-bottom: 20px;
+.d20-title h1 {
+  font-size: clamp(44px, 12vw, 190px); font-weight: 700; color: var(--black);
+  line-height: 1; letter-spacing: -0.02em; text-shadow: 0 2px 30px rgba(255,255,255,.7);
 }
-.d20-chapter ul { list-style: none; }
-.d20-chapter li { font-size: clamp(17px, 1.5vw, 21px); color: var(--black); padding: 6px 0; }
+.d20-wash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 
 .d20-scroll-cue {
   position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%);
   font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray);
-}
-
-@media (max-width: 768px) {
-  .d20-chapter, .d20-chapter.side-right {
-    left: 24px; right: 24px; width: auto; top: auto; bottom: 12vh; transform: none;
-  }
 }

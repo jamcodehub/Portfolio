@@ -1,11 +1,10 @@
-import { createTimeline, onScroll, animate, stagger } from 'animejs';
+import { createTimeline, onScroll, animate } from 'animejs';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { categories, projects } from '../data/projects';
 
 // ─────────────────────────────────────────────────────────────
-// Scroll hero: a d20 rolls through your categories as you scroll,
+// Scroll hero: a d20 behind the jamcodehub title rolls to 20 as you scroll,
 // lands on a 20, then the whole hero fades away to reveal the
 // portfolio page underneath.
 //
@@ -111,19 +110,13 @@ function softDot(color) {
   return new THREE.CanvasTexture(c);
 }
 
-// Die positions per chapter, worked out from what the camera can see
-// so the die never sits on top of the text.
-function layout(mobile, aspect, chapters) {
+// The die sits dead centre behind the title; size follows the visible width.
+function layout(mobile, aspect) {
   const halfW = Math.tan(THREE.MathUtils.degToRad(17.5)) * 7 * aspect;
-  if (mobile) {
-    const m = THREE.MathUtils.clamp(halfW * 0.6, 0.5, 0.85);
-    return { stops: Array(chapters).fill([0, 0.95, m]), land: [0, 0.4, m * 1.15] };
-  }
-  const x = THREE.MathUtils.clamp(halfW * 0.55, 1.5, 3.0);
-  const s = THREE.MathUtils.clamp(halfW * 0.36, 0.8, 1.15);
-  // chapter 0 die on the right, then alternate
-  const stops = Array.from({ length: chapters }, (_, i) => [i % 2 === 0 ? x : -x, 0, s]);
-  return { stops, land: [0, 0, s * 1.2] };
+  const s = mobile
+    ? THREE.MathUtils.clamp(halfW * 0.8, 0.8, 1.3)
+    : THREE.MathUtils.clamp(halfW * 0.42, 1.1, 1.7);
+  return { start: [0, 0, s], land: [0, 0, s * 1.08] };
 }
 
 export default function D20Hero() {
@@ -142,12 +135,6 @@ export default function D20Hero() {
   useLayoutEffect(() => {
     if (skip && trackRef.current) window.scrollTo(0, trackRef.current.offsetHeight);
   }, [skip]);
-
-  // Your content: name, tagline, then one chapter per category.
-  const chapters = categories.map(c => ({
-    label: c.label,
-    items: projects[c.key].map(p => p.name),
-  }));
 
   useEffect(() => {
     if (disabled) return;
@@ -252,51 +239,42 @@ export default function D20Hero() {
       resize();
 
       const mobileQuery = matchMedia('(max-width: 768px)');
-      const total = chapters.length + 1; // name chapter + categories
 
       function build() {
-        const L = layout(mobileQuery.matches, camera.aspect, total);
-        [S.x, S.y, S.scale] = L.stops[0];
+        const L = layout(mobileQuery.matches, camera.aspect);
+        [S.x, S.y, S.scale] = L.start;
         const spins = Math.PI * 2;
         const t = createTimeline({
           defaults: { ease: 'linear' },
           autoplay: onScroll({
             target: trackRef.current,
             enter: 'top top',
-            leave: 'top bottom', // viewport top meets track bottom = your header reaches the top
+            leave: 'top bottom',
             sync: 0.35,
           }),
         });
 
-        // Tumble, landing exactly on the 20 (whole extra turns keep the end orientation).
+        // Roll, landing exactly on the 20 (whole extra turns keep the end orientation).
         t.add(S, {
           rx: [S.rx, final.x + spins * 3],
           ry: [S.ry, final.y + spins * 4],
           rz: [S.rz, final.z + spins * 2],
-          duration: 860, ease: 'inOut(2)',
+          duration: 760, ease: 'inOut(2)',
         }, 0);
-        t.add(S, { camZ: [7, 6.4], duration: 860 }, 0);
+        t.add(S, { camZ: [7, 6.4], duration: 760 }, 0);
         t.add(S, { spin: [0, 1], duration: 1000 }, 0);
 
-        // Chapter 0 (your name) out
-        t.add('.d20-chapter[data-ch="0"]', { opacity: [1, 0], translateY: [0, -50], duration: 40 }, 130);
+        // Title steps aside so you can see it land
+        t.add('.d20-title', { opacity: [1, 0], translateY: [0, -30], duration: 120 }, 560);
 
-        // One chapter per category
-        for (let i = 1; i < total; i++) {
-          const start = 170 + (i - 1) * 160;
-          const [x, y, s] = L.stops[i];
-          t.add(S, { x, y, scale: s, duration: 60, ease: 'inOutSine' }, start);
-          t.add(`.d20-chapter[data-ch="${i}"]`, { opacity: [0, 1], translateY: [50, 0], duration: 40 }, start + 30);
-          t.add(`.d20-chapter[data-ch="${i}"]`, { opacity: [1, 0], translateY: [0, -50], duration: 30 }, start + 130);
-        }
-
-        // Land on 20 in the centre
+        // Land: glow + rings
         const [lx, ly, ls] = L.land;
-        t.add(S, { x: lx, y: ly, scale: ls, duration: 60, ease: 'inOutSine' }, 800);
-        t.add(S, { emissive: [0, 0.18], rings: [0, 0.7], ringScale: [0.6, 1], duration: 40 }, 840);
+        t.add(S, { x: lx, y: ly, scale: ls, duration: 80, ease: 'inOutSine' }, 700);
+        t.add(S, { emissive: [0, 0.18], rings: [0, 0.7], ringScale: [0.6, 1], duration: 60 }, 760);
 
-        // Fade the whole hero away to reveal the portfolio page
-        t.add(overlayRef.current, { opacity: [1, 0], duration: 120 }, 880);
+        // White fade, then the portfolio page underneath
+        t.add('.d20-wash', { opacity: [0, 1], duration: 120 }, 840);
+        t.add(overlayRef.current, { opacity: [1, 0], duration: 40 }, 960);
         t.add('.d20-scroll-cue', { opacity: [1, 0], duration: 30 }, 0);
         t.add({ duration: 1 }, 1000);
         return t;
@@ -319,11 +297,9 @@ export default function D20Hero() {
         clearTimeout(rT);
       });
 
-      // Intro: die pops in, name and tagline rise up
+      // Intro: die pops in, title rises up
       animate(S, { intro: [0, 1], duration: 1400, delay: 200, ease: 'outElastic(1, .6)' });
-      animate('.d20-chapter[data-ch="0"] > *', {
-        opacity: [0, 1], translateY: [30, 0], duration: 800, delay: stagger(120, { start: 300 }), ease: 'outQuart',
-      });
+      animate('.d20-title h1', { opacity: [0, 1], translateY: [30, 0], duration: 900, delay: 400, ease: 'outQuart' });
 
       const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
       const onMove = (e) => { mouse.tx = (e.clientX / innerWidth) * 2 - 1; mouse.ty = (e.clientY / innerHeight) * 2 - 1; };
@@ -392,17 +368,8 @@ export default function D20Hero() {
     <div className="d20-overlay" ref={overlayRef} aria-hidden="true" style={skip ? { opacity: 0, visibility: 'hidden' } : undefined}>
       <canvas ref={canvasRef} className="d20-canvas" />
 
-      <div className="d20-chapter d20-intro side-left" data-ch="0">
-        <h1>James</h1>
-        <p>Digital Creator &amp; Tech Enthusiast</p>
-      </div>
-
-      {chapters.map((ch, i) => (
-        <div key={ch.label} className={`d20-chapter ${i % 2 === 0 ? 'side-right' : 'side-left'}`} data-ch={i + 1}>
-          <h2>{ch.label}</h2>
-          <ul>{ch.items.map(name => <li key={name}>{name}</li>)}</ul>
-        </div>
-      ))}
+      <div className="d20-title"><h1>jamcodehub</h1></div>
+      <div className="d20-wash" />
 
       <div className="d20-scroll-cue">Scroll</div>
     </div>
