@@ -398,21 +398,14 @@ a.contact-button { display: inline-block; text-decoration: none; }
 
 /* ── About Me ── */
 .about-card { min-height: 0; }
-.about-heading { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
-.about-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
-.about-subheading {
-  font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin-bottom: 8px;
-}
-.about-list { list-style: none; }
-.about-list li { font-size: 17px; color: var(--gray); padding: 5px 0; }
+.about-text { font-size: 17px; line-height: 1.7; color: var(--gray); margin-bottom: 16px; }
+.about-text:last-child { margin-bottom: 0; }
 
 @media (max-width: 968px) {
   .gallery-item.wide { min-width: calc(100vw - 180px); width: calc(100vw - 180px); }
 }
 @media (max-width: 768px) {
   .gallery-item.wide { min-width: calc(100vw - 120px); width: calc(100vw - 120px); height: auto; }
-  .about-groups { grid-template-columns: 1fr; }
 }
 
 /* ── d20 scroll hero ── */

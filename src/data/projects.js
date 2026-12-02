@@ -202,29 +202,3 @@ export const categories = [
   { key: 'websites',      label: 'Websites' },
   { key: 'graphicDesign', label: 'Digital Design' },
 ];
-
-// About Me — listed as text, not as project pages.
-export const programDevelopment = [
-  {
-    group: 'Cybersecurity',
-    items: [
-      'Darknet Operative — React',
-      'Earth Defender — React',
-      'Cyber Agents Game — React',
-      'CAI cybersecurity tool',
-    ],
-  },
-  {
-    group: 'Projects',
-    items: [
-      'ZooRiverEcoSystem html game',
-      'ABB Project',
-      'Cyberdeck',
-      'WTS Intro to UE5',
-      'Smart Watch Arduino',
-      'Quest-Board',
-      'Godot Projects',
-      'Unreal Projects',
-    ],
-  },
-];

@@ -1,7 +1,7 @@
 import { animate, createScope, stagger } from 'animejs';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { categories, projects, programDevelopment } from '../data/projects';
+import { categories, projects } from '../data/projects';
 import ContactModal from './ContactModal';
 import D20Hero from './D20Hero';
 
@@ -78,17 +78,8 @@ export default function Home() {
           <section className="about-section" id="about">
             <div className="category-card about-card">
               <h2>About Me</h2>
-              <h3 className="about-heading">Program Development</h3>
-              <div className="about-groups">
-                {programDevelopment.map(g => (
-                  <div key={g.group}>
-                    <h4 className="about-subheading">{g.group}</h4>
-                    <ul className="about-list">
-                      {g.items.map(item => <li key={item}>{item}</li>)}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <p className="about-text">I enjoy programming, software development, game development, graphic design, and animation. I've worked on a variety of projects involving web applications, AI tools, automation, and interactive software.</p>
+              <p className="about-text">Outside of tech, I'm into all things nerdy — D&amp;D, fantasy books, and gaming. I also enjoy playing volleyball.</p>
             </div>
           </section>
 
