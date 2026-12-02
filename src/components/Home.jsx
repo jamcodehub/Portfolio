@@ -1,8 +1,9 @@
 import { animate, createScope, stagger } from 'animejs';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { categories, projects } from '../data/projects';
+import { categories, projects, programDevelopment } from '../data/projects';
 import ContactModal from './ContactModal';
+import D20Hero from './D20Hero';
 
 export default function Home() {
   const [showContact, setShowContact] = useState(false);
@@ -39,6 +40,7 @@ export default function Home() {
   return (
     <>
       <div ref={root} className="home-view">
+        <D20Hero />
         <div className="container">
           <header className="header">
             <div className="header-content">
@@ -62,7 +64,7 @@ export default function Home() {
                   <ul className="project-list">
                     {projects[cat.key].map((proj, i) => (
                       <li key={proj.name}>
-                        <button onClick={() => navigate(`/project/${cat.key}/${i}`)}>
+                        <button onClick={() => { sessionStorage.setItem('skipHero', '1'); navigate(`/project/${cat.key}/${i}`); }}>
                           {proj.name}
                         </button>
                       </li>
@@ -70,6 +72,23 @@ export default function Home() {
                   </ul>
                 </div>
               ))}
+            </div>
+          </section>
+
+          <section className="about-section" id="about">
+            <div className="category-card about-card">
+              <h2>About Me</h2>
+              <h3 className="about-heading">Program Development</h3>
+              <div className="about-groups">
+                {programDevelopment.map(g => (
+                  <div key={g.group}>
+                    <h4 className="about-subheading">{g.group}</h4>
+                    <ul className="about-list">
+                      {g.items.map(item => <li key={item}>{item}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 

@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { projects } from '../data/projects';
 import DesignGallery from './DesignGallery';
-import LumenElixirDemo from './LumenElixirDemo';
 import Animation from './Animation';
 
 export default function ProjectDetail() {
@@ -52,59 +51,61 @@ export default function ProjectDetail() {
           <span className="category-tag">{project.category}</span>
         </div>
 
-        {project.hasDemo === 'stepquest' && (
-          <div className="demo-section">
-            <iframe src="/stepquest-demo.html" style={{ width: '100%', height: 900, border: 'none' }} title="StepQuest Demo" />
-            <p className="demo-label">Swipe or drag to navigate between screens</p>
-          </div>
-        )}
-        {project.hasDemo === 'mindmotion' && (
-          <div className="demo-section">
-            <iframe src="/mindmotion-demo.html" style={{ width: '100%', height: 900, border: 'none' }} title="MindMotion Demo" />
-            <p className="demo-label">Swipe through educational content • Navigate between tabs</p>
-          </div>
-        )}
-        {project.hasDemo === 'gallery' && (
-          <div className="demo-section"><DesignGallery /></div>
-        )}
-        {project.hasDemo === 'lumen' && (
-          <div className="demo-section"><LumenElixirDemo /></div>
+        {project.hasDemo === 'gallery' && project.designs && (
+          <div className="demo-section"><DesignGallery items={project.designs} variant="portrait" /></div>
         )}
 
-        {project.isConfidential && (
-          <div className="project-logo-section">
-            <div style={{ fontSize: 80, textAlign: 'center', margin: '30px auto', background: '#8B5CF6', borderRadius: 12, padding: 30, display: 'inline-block', lineHeight: 1 }}>🔒</div>
+        {(project.video || project.gallery) && (
+          <div className="demo-section">
+            {project.video && (
+              <video
+                className="project-video"
+                src={project.video}
+                poster={project.videoPoster}
+                controls
+                playsInline
+                preload="none"
+              />
+            )}
+            {project.gallery && <DesignGallery items={project.gallery} variant="wide" />}
+          </div>
+        )}
+
+        {project.link && (
+          <div className="project-link-section">
+            <a className="contact-button" href={project.link.href} target="_blank" rel="noopener noreferrer">
+              {project.link.label} ↗
+            </a>
           </div>
         )}
 
         <div className="project-content">
-          <h2>Overview</h2>
-          <p>{project.description}</p>
+          {(project.description || project.program) && (
+            <>
+              <h2>Overview</h2>
+              {project.program && <p><strong>Program:</strong> {project.program}</p>}
+              {project.description && <p>{project.description}</p>}
+            </>
+          )}
 
-          <h2>{project.isConfidential ? 'Technologies & Skills Used' : project.skills ? 'Programs Used' : 'Key Features'}</h2>
-          <ul>{project.features?.map(f => <li key={f}>{f}</li>)}</ul>
+          {project.features && (
+            <>
+              <h2>{project.skills ? 'Programs Used' : 'Key Features'}</h2>
+              <ul>{project.features.map(f => <li key={f}>{f}</li>)}</ul>
+            </>
+          )}
 
           {project.skills && (
             <>
               <h2>Design Skills</h2>
-              <ul>{project.skills?.map(s => <li key={s}>{s}</li>)}</ul>
+              <ul>{project.skills.map(s => <li key={s}>{s}</li>)}</ul>
             </>
           )}
 
-          {project.promptingTechniques && !project.isConfidential && (
+          {project.techStack && (
             <>
-              <h2>Prompting Techniques Used</h2>
-              <p style={{ marginBottom: '1rem', color: 'var(--gray)' }}>
-                This project required 200+ prompt messages to reach a stable state. Here are the key techniques that made it successful:
-              </p>
-              <ul>{project.promptingTechniques?.map(t => <li key={t}>{t}</li>)}</ul>
-            </>
-          )}
-
-          {project.isConfidential && project.promptingTechniques && (
-            <>
-              <h2>Prompt Engineering Approach</h2>
-              <ul>{project.promptingTechniques?.map(t => <li key={t}>{t}</li>)}</ul>
+              <h2>Technologies Used</h2>
+              <ul>{project.techStack.map(t => <li key={t}>{t}</li>)}</ul>
             </>
           )}
         </div>
