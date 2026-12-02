@@ -87,14 +87,13 @@ function buildD20() {
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 
-  // Orientation that shows the 20 face to the camera, upright, slightly tilted.
+  // Orientation that shows the 20 face straight on to the camera, upright.
   const f20 = faces[nums.indexOf(20)];
   const N = f20.normal.clone();
   const Up = f20.a.clone().sub(f20.centroid).normalize();
   const R = Up.clone().cross(N).normalize();
   const qFace = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, Up, N)).invert();
-  const qTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.16, 0.24, 0));
-  const e = new THREE.Euler().setFromQuaternion(qTilt.multiply(qFace), 'XYZ');
+  const e = new THREE.Euler().setFromQuaternion(qFace, 'XYZ');
   return { geo, final: { x: e.x, y: e.y, z: e.z } };
 }
 
@@ -125,19 +124,21 @@ export default function D20Hero() {
   const overlayRef = useRef(null);
   const [disabled] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
-  // Coming back from a project page: jump past the hero to the portfolio.
-  const [skip] = useState(() => {
+  // Once the roll is finished the hero is removed for good, so the portfolio
+  // page becomes the top of the scroll (refresh to roll again). Coming back
+  // from a project page also skips it.
+  const [done, setDone] = useState(() => {
     const s = sessionStorage.getItem('skipHero') === '1';
     sessionStorage.removeItem('skipHero');
     return s;
   });
 
   useLayoutEffect(() => {
-    if (skip && trackRef.current) window.scrollTo(0, trackRef.current.offsetHeight);
-  }, [skip]);
+    if (done) window.scrollTo(0, 0);
+  }, [done]);
 
   useEffect(() => {
-    if (disabled) return;
+    if (disabled || done) return;
     let renderer, tl, raf = 0, disposed = false;
     const cleanups = [];
 
@@ -313,17 +314,17 @@ export default function D20Hero() {
         if (!overlay) return;
         const faded = parseFloat(getComputedStyle(overlay).opacity) < 0.01;
         overlay.style.visibility = faded ? 'hidden' : 'visible';
-        if (faded) return; // nothing to draw once the page is showing
+        if (faded) { setDone(true); return; } // roll finished: drop the hero
 
         clock.update(now);
         const t = clock.getElapsed();
-        const calm = 1 - 0.85 * THREE.MathUtils.smoothstep(tl.progress, 0.78, 0.86);
+        const calm = 1 - THREE.MathUtils.smoothstep(tl.progress, 0.68, 0.76); // settle fully flat on the 20
         mouse.x += (mouse.tx - mouse.x) * 0.06;
         mouse.y += (mouse.ty - mouse.y) * 0.06;
 
         float.rotation.x = (mouse.y * 0.28 + Math.sin(t * 0.6) * 0.1) * calm;
         float.rotation.y = (mouse.x * 0.4 + Math.sin(t * 0.45) * 0.16) * calm;
-        float.position.y = Math.sin(t * 1.1) * 0.08;
+        float.position.y = Math.sin(t * 1.1) * 0.08 * calm;
         float.scale.setScalar(S.intro);
 
         die.rotation.set(S.rx, S.ry, S.rz);
@@ -359,13 +360,13 @@ export default function D20Hero() {
       cleanups.forEach(fn => fn());
       if (renderer) renderer.dispose();
     };
-  }, [disabled]);
+  }, [disabled, done]);
 
-  if (disabled || failed) return null;
+  if (disabled || failed || done) return null;
 
   return (
     <section className="d20-track" ref={trackRef}>
-    <div className="d20-overlay" ref={overlayRef} aria-hidden="true" style={skip ? { opacity: 0, visibility: 'hidden' } : undefined}>
+    <div className="d20-overlay" ref={overlayRef} aria-hidden="true">
       <canvas ref={canvasRef} className="d20-canvas" />
 
       <div className="d20-title"><h1>jamcodehub</h1></div>
