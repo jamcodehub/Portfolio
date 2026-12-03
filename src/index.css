@@ -409,7 +409,7 @@ a.contact-button { display: inline-block; text-decoration: none; }
 }
 
 /* ── d20 scroll hero ── */
-.d20-track { position: relative; height: 450vh; }
+.d20-track { position: relative; height: 300vh; }
 .d20-overlay {
   position: fixed; inset: 0; z-index: 50; pointer-events: none;
   background: linear-gradient(to bottom, #fafafa 0%, #ffffff 50%, #fafafa 100%);
