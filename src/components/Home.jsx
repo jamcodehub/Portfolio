@@ -24,7 +24,18 @@ export default function Home() {
         delay: stagger(80), duration: 500, ease: 'outQuad', frameRate: 100,
       });
     });
-    return () => scope.current.revert();
+    // The hero finished and the screen is white: let the page fade up out of it.
+    const onReveal = () => scope.current.add(() => {
+      animate('.header-content, .category-card, .about-card, .footer', {
+        translateY: [24, 0], opacity: [0, 1],
+        delay: stagger(110, { start: 150 }), duration: 900, ease: 'outQuad',
+      });
+    });
+    window.addEventListener('hero-reveal', onReveal);
+    return () => {
+      window.removeEventListener('hero-reveal', onReveal);
+      scope.current.revert();
+    };
   }, []);
 
   function handleMouseMove(e, ref) {

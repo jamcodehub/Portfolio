@@ -124,22 +124,32 @@ export default function D20Hero() {
   const overlayRef = useRef(null);
   const [disabled] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
-  // Once the roll is finished the hero is removed for good, so the portfolio
-  // page becomes the top of the scroll (refresh to roll again). Coming back
-  // from a project page also skips it.
-  const [done, setDone] = useState(() => {
+  // 'run' -> the roll is playing. When it ends (screen fully white) the scroll
+  // track is removed and the page jumps to the top underneath the white, then
+  // the white fades out ('leaving'). 'gone' = hero removed for good (refresh to
+  // roll again). Coming back from a project page also skips straight to 'gone'.
+  const [phase, setPhase] = useState(() => {
     const s = sessionStorage.getItem('skipHero') === '1';
     sessionStorage.removeItem('skipHero');
-    return s;
+    return s ? 'gone' : 'run';
   });
+  const skipped = useRef(phase === 'gone');
 
   useLayoutEffect(() => {
-    if (done) window.scrollTo(0, 0);
-  }, [done]);
+    if (phase === 'gone') window.scrollTo(0, 0);
+    if (phase !== 'leaving') return;
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('hero-reveal'));
+    const a = animate(overlayRef.current, {
+      opacity: [1, 0], duration: 1100, ease: 'inOutQuad',
+      onComplete: () => setPhase('gone'),
+    });
+    return () => a.pause();
+  }, [phase]);
 
   useEffect(() => {
-    if (disabled || done) return;
-    let renderer, tl, raf = 0, disposed = false;
+    if (disabled || skipped.current) return;
+    let renderer, finished = false, tl, raf = 0, disposed = false;
     const cleanups = [];
 
     (async () => {
@@ -202,14 +212,6 @@ export default function D20Hero() {
       glow.position.z = -1.2;
       holder.add(glow);
 
-      // Rings that appear when it lands on 20
-      const ringMat = () => new THREE.MeshBasicMaterial({ color: PURPLE, transparent: true, opacity: 0, depthWrite: false });
-      const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.008, 8, 200), ringMat());
-      const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.005, 8, 200), ringMat());
-      ringA.rotation.x = 1.32;
-      ringB.rotation.set(1.18, 0.3, 0);
-      holder.add(ringA, ringB);
-
       // Floating purple specks
       const COUNT = 500;
       const p = new Float32Array(COUNT * 3);
@@ -228,7 +230,7 @@ export default function D20Hero() {
       const S = {
         rx: 0.3, ry: -0.55, rz: 0.2,
         x: 0, y: 0, scale: 1,
-        camZ: 7, emissive: 0, rings: 0, ringScale: 0.6, spin: 0, intro: 0,
+        camZ: 7, emissive: 0, spin: 0, intro: 0,
       };
 
       const resize = () => {
@@ -268,24 +270,23 @@ export default function D20Hero() {
         // Title steps aside so you can see it land
         t.add('.d20-title', { opacity: [1, 0], translateY: [0, -30], duration: 120 }, 560);
 
-        // Land: glow + rings
+        // Land: the 20 glows
         const [lx, ly, ls] = L.land;
         t.add(S, { x: lx, y: ly, scale: ls, duration: 80, ease: 'inOutSine' }, 700);
-        t.add(S, { emissive: [0, 0.18], rings: [0, 0.7], ringScale: [0.6, 1], duration: 60 }, 760);
+        t.add(S, { emissive: [0, 0.18], duration: 60 }, 760);
 
         // White fade, then the portfolio page underneath
         t.add('.d20-wash', { opacity: [0, 1], duration: 120 }, 840);
-        t.add(overlayRef.current, { opacity: [1, 0], duration: 40 }, 960);
         t.add('.d20-scroll-cue', { opacity: [1, 0], duration: 30 }, 0);
         t.add({ duration: 1 }, 1000);
         return t;
       }
       tl = build();
 
-      const rebuild = () => { tl.revert(); resize(); tl = build(); };
+      const rebuild = () => { if (finished) return; tl.revert(); resize(); tl = build(); };
       let lastW = innerWidth, rT;
       const onResize = () => {
-        if (innerWidth === lastW) return;
+        if (finished || innerWidth === lastW) return;
         lastW = innerWidth;
         clearTimeout(rT);
         rT = setTimeout(rebuild, 200);
@@ -312,9 +313,14 @@ export default function D20Hero() {
         raf = requestAnimationFrame(loop);
         const overlay = overlayRef.current;
         if (!overlay) return;
-        const faded = parseFloat(getComputedStyle(overlay).opacity) < 0.01;
-        overlay.style.visibility = faded ? 'hidden' : 'visible';
-        if (faded) { setDone(true); return; } // roll finished: drop the hero
+        if (finished) return;
+        // Fully white = the roll is over. Swap to the top of the page under the white.
+        if (parseFloat(getComputedStyle(overlay.querySelector('.d20-wash')).opacity) >= 0.99) {
+          finished = true;
+          tl.pause();
+          setPhase('leaving');
+          return;
+        }
 
         clock.update(now);
         const t = clock.getElapsed();
@@ -332,12 +338,6 @@ export default function D20Hero() {
         holder.scale.setScalar(S.scale);
         camera.position.z = S.camZ;
         mat.emissiveIntensity = S.emissive;
-        ringA.material.opacity = S.rings;
-        ringB.material.opacity = S.rings * 0.6;
-        ringA.scale.setScalar(S.ringScale);
-        ringB.scale.setScalar(S.ringScale);
-        ringA.rotation.z = t * 0.35;
-        ringB.rotation.z = -t * 0.22;
         specks.rotation.y = S.spin * 1.2;
         specks.position.y = Math.sin(t * 0.2) * 0.15;
 
@@ -360,20 +360,21 @@ export default function D20Hero() {
       cleanups.forEach(fn => fn());
       if (renderer) renderer.dispose();
     };
-  }, [disabled, done]);
+  }, [disabled]);
 
-  if (disabled || failed || done) return null;
+  if (disabled || failed || phase === 'gone') return null;
 
   return (
-    <section className="d20-track" ref={trackRef}>
-    <div className="d20-overlay" ref={overlayRef} aria-hidden="true">
-      <canvas ref={canvasRef} className="d20-canvas" />
+    <>
+      {phase === 'run' && <section className="d20-track" ref={trackRef} />}
+      <div className="d20-overlay" ref={overlayRef} aria-hidden="true">
+        <canvas ref={canvasRef} className="d20-canvas" />
 
-      <div className="d20-title"><h1>jamcodehub</h1></div>
-      <div className="d20-wash" />
+        <div className="d20-title"><h1>jamcodehub</h1></div>
+        <div className="d20-wash" />
 
-      <div className="d20-scroll-cue">Scroll</div>
-    </div>
-    </section>
+        <div className="d20-scroll-cue">Scroll</div>
+      </div>
+    </>
   );
 }
