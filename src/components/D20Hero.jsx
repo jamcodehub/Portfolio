@@ -122,6 +122,7 @@ export default function D20Hero() {
   const trackRef = useRef(null);
   const canvasRef = useRef(null);
   const overlayRef = useRef(null);
+  const leaveRef = useRef(null);
   const [disabled] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
   // 'run' -> the roll is playing. When it ends (screen fully white) the scroll
@@ -140,7 +141,7 @@ export default function D20Hero() {
     if (phase !== 'leaving') return;
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event('hero-reveal'));
-    const a = animate(overlayRef.current, {
+    const a = animate(leaveRef.current, {
       opacity: [1, 0], duration: 1100, ease: 'inOutQuad',
       onComplete: () => setPhase('gone'),
     });
@@ -364,9 +365,13 @@ export default function D20Hero() {
 
   if (disabled || failed || phase === 'gone') return null;
 
+  // While leaving, the hero (die, title) is gone and only a plain white sheet
+  // fades out, so nothing from the hero can flash back during the reveal.
+  if (phase === 'leaving') return <div className="d20-leave" ref={leaveRef} aria-hidden="true" />;
+
   return (
     <>
-      {phase === 'run' && <section className="d20-track" ref={trackRef} />}
+      <section className="d20-track" ref={trackRef} />
       <div className="d20-overlay" ref={overlayRef} aria-hidden="true">
         <canvas ref={canvasRef} className="d20-canvas" />
 
