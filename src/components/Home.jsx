@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { categories, projects } from '../data/projects';
 import ContactModal from './ContactModal';
+import D20Hero from './D20Hero';
 
 export default function Home() {
   const [showContact, setShowContact] = useState(false);
@@ -16,11 +17,11 @@ export default function Home() {
     scope.current = createScope({ root }).add(() => {
       animate('.header-content', {
         translateY: [-10, 0], opacity: [0, 1],
-        duration: 600, ease: 'outQuad',
+        duration: 600, ease: 'outQuad', frameRate: 100,
       });
       animate('.category-card', {
         translateY: [20, 0], opacity: [0, 1],
-        delay: stagger(80), duration: 500, ease: 'outQuad',
+        delay: stagger(80), duration: 500, ease: 'outQuad', frameRate: 100,
       });
     });
     return () => scope.current.revert();
@@ -39,6 +40,7 @@ export default function Home() {
   return (
     <>
       <div ref={root} className="home-view">
+        <D20Hero />
         <div className="container">
           <header className="header">
             <div className="header-content">
@@ -62,7 +64,7 @@ export default function Home() {
                   <ul className="project-list">
                     {projects[cat.key].map((proj, i) => (
                       <li key={proj.name}>
-                        <button onClick={() => navigate(`/project/${cat.key}/${i}`)}>
+                        <button onClick={() => { sessionStorage.setItem('skipHero', '1'); navigate(`/project/${cat.key}/${i}`); }}>
                           {proj.name}
                         </button>
                       </li>
@@ -70,6 +72,14 @@ export default function Home() {
                   </ul>
                 </div>
               ))}
+            </div>
+          </section>
+
+          <section className="about-section" id="about">
+            <div className="category-card about-card">
+              <h2>About Me</h2>
+              <p className="about-text">I enjoy programming, software development, game development, graphic design, and animation. I've worked on a variety of projects involving web applications, AI tools, automation, and interactive software.</p>
+              <p className="about-text">Outside of tech, I'm into all things nerdy — D&amp;D, fantasy books, and gaming. I also enjoy playing volleyball.</p>
             </div>
           </section>
 

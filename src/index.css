@@ -21,7 +21,7 @@ body {
   font-family: 'DM Sans', sans-serif;
   background: linear-gradient(to bottom, #fafafa 0%, #ffffff 50%, #fafafa 100%);
   color: var(--black);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .container {
@@ -377,3 +377,56 @@ body {
   .le-products-grid { grid-template-columns: 1fr 1fr; }
 }
 
+
+/* ── Gallery images (designs + screenshots) ── */
+.gallery-item img {
+  width: 100%; height: 100%; display: block;
+  border-radius: 16px; border: 1px solid rgba(139,92,246,0.2);
+}
+.gallery-item.portrait img { object-fit: contain; background: #fff; }
+.gallery-item.wide { min-width: 820px; width: 820px; height: auto; aspect-ratio: 16 / 10; }
+.gallery-item.wide img { object-fit: cover; background: #f0f0f0; }
+
+.project-video {
+  width: 100%; aspect-ratio: 16 / 9; display: block;
+  border-radius: 16px; border: 1px solid rgba(139,92,246,0.2);
+  background: #000; margin-bottom: 40px;
+}
+
+.project-link-section { width: 100%; display: flex; justify-content: center; margin-bottom: 10px; }
+a.contact-button { display: inline-block; text-decoration: none; }
+
+/* ── About Me ── */
+.about-card { min-height: 0; }
+.about-text { font-size: 17px; line-height: 1.7; color: var(--gray); margin-bottom: 16px; }
+.about-text:last-child { margin-bottom: 0; }
+
+@media (max-width: 968px) {
+  .gallery-item.wide { min-width: calc(100vw - 180px); width: calc(100vw - 180px); }
+}
+@media (max-width: 768px) {
+  .gallery-item.wide { min-width: calc(100vw - 120px); width: calc(100vw - 120px); height: auto; }
+}
+
+/* ── d20 scroll hero ── */
+.d20-track { position: relative; height: 450vh; }
+.d20-overlay {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none;
+  background: linear-gradient(to bottom, #fafafa 0%, #ffffff 50%, #fafafa 100%);
+}
+.d20-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.d20-title {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 0 16px;
+}
+.d20-title h1 {
+  font-size: clamp(44px, 12vw, 190px); font-weight: 700; color: var(--black);
+  line-height: 1; letter-spacing: -0.02em; text-shadow: 0 2px 30px rgba(255,255,255,.7);
+}
+.d20-wash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+.d20-scroll-cue {
+  position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%);
+  font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray);
+}
